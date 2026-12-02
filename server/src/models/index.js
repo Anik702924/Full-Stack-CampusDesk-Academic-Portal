@@ -1,0 +1,9 @@
+export { default as Attendance } from './Attendance.js';
+export { default as Course } from './Course.js';
+export { default as Department } from './Department.js';
+export { default as Faculty } from './Faculty.js';
+export { default as Mark } from './Mark.js';
+export { default as Result } from './Result.js';
+export { default as Student } from './Student.js';
+export { default as Subject } from './Subject.js';
+export { default as User } from './User.js';
