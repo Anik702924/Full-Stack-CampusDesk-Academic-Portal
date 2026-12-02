@@ -1,84 +1,47 @@
-# Student Management System
+# 🎓 CampusDesk — Full-Stack Academic & College ERP Portal
 
-A full-stack student management application. The original root-level `index.html`, `style.css`, and `Script.js` are preserved; the new application lives in `client/` and the REST API lives in `server/`.
+**CampusDesk** is a modern, full-stack **MERN (MongoDB, Express.js, React, Node.js)** Academic Management & College ERP Portal tailored for **JIS College of Engineering, Kalyani**. It streamlines daily academic operations by uniting **Admin, Faculty, and Students** on a single centralized platform with Role-Based Access Control (RBAC).
 
-## Requirements and configuration
+---
 
-Use Node.js 20.19+ (or 22.12+) and npm. MongoDB must be reachable before starting the API.
+## ✨ Key Features
 
-Create `server/.env` from the safe template and update the database URL, frontend origin, and JWT secret:
+### 🔐 Role-Based Authentication & Portals
+* **Admin Portal:** Complete control over students, faculty, departments, courses, subjects, user accounts, and system-wide analytics.
+* **Faculty Portal:** Dedicated workspace to mark daily student attendance, enter internal/semester exam marks, and monitor class performance.
+* **Student Portal:** Personalized dashboard with time-based greetings, real-time attendance tracking, published marksheets, and PDF report downloads.
 
-```powershell
-Copy-Item server\.env.example server\.env
-```
+### 📊 Core Academic Modules
+* **Automated Attendance Management:** Digital attendance logging with instant percentage calculation.
+* **Marks & Automated Result Generation:** Automatic grade, percentage, and pass/fail calculation upon marks entry.
+* **PDF Report Generation:** Downloadable academic reports and marksheets for students.
+* **Dynamic Campus Dashboard:** Responsive UI featuring the JIS College of Engineering hero banner, live metric cards, and clean navigation.
 
-`JWT_SECRET` must be a randomly generated secret with at least 32 bytes. Keep `.env` files private; do not commit database credentials or JWT secrets. The API defaults to port `5000`; `FRONTEND_ORIGIN` defaults to `http://localhost:5173`.
+---
 
-## Start the application
+## 🛠️ Tech Stack
 
-Open two PowerShell terminals from the project root.
+| Layer | Technologies Used |
+| :--- | :--- |
+| **Frontend** | React, Tailwind CSS, React Router, Vite |
+| **Backend** | Node.js, Express.js, RESTful APIs |
+| **Database** | MongoDB, Mongoose ODM |
+| **Security** | JWT (JSON Web Tokens), bcryptjs Password Hashing, RBAC Middleware |
 
-**Terminal 1 — backend API**
+---
 
-```powershell
-Set-Location server
-npm install
-npm run dev
-```
+## 📁 Project Structure
 
-**Terminal 2 — React frontend**
-
-```powershell
-Set-Location client
-npm install
-npm run dev
-```
-
-Open the Vite URL shown in the second terminal (normally `http://localhost:5173`). The development server proxies `/api` requests to `http://localhost:5000`. To build the frontend for production, run `npm run build` from `client/`.
-
-## Initial administrator
-
-An initial account has been created in the configured MongoDB:
-
-- Email: `admin@campus.edu`
-- Password: generated securely and provided in the setup response; it is not stored in this repository.
-
-For a new database, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the current PowerShell session and run `npm run seed:admin` from `server/`. Use a unique password of at least 12 characters. The script hashes the password and will not overwrite an existing admin.
-
-## Authentication and roles
-
-The backend uses bcrypt password hashes and one-hour JWTs in HTTP-only cookies. Login, logout, and the current-account endpoint are:
-
-- `POST /api/auth/login`
-- `POST /api/auth/logout`
-- `GET /api/auth/me`
-
-All frontend API calls include credentials. Account roles are `admin`, `faculty`, and `student`; the server checks the current account and its role before allowing protected actions. Public registration is disabled. Admins create and manage accounts.
-
-## REST API overview
-
-All list endpoints accept optional `search`, `page`, and `limit` query parameters. IDs and model fields are validated; duplicate records return a conflict response.
-
-| Area | Routes | Access |
-| --- | --- | --- |
-| User accounts | `/api/users` | Admin manages users and roles; admins cannot deactivate themselves. |
-| Departments, courses, subjects | `/api/departments`, `/api/courses`, `/api/subjects` | Authenticated users can read available academic data; admins manage it. |
-| Student and faculty profiles | `/api/students`, `/api/faculty` | Admin manages profiles; faculty can view assigned-course students and their own profile; students can view their own profile. |
-| Attendance | `/api/attendance`, `/api/attendance/summary`, `/api/attendance/batch` | Faculty marks assigned classes; each role can only view data within its scope. Leave is excluded from attendance percentage. |
-| Marks | `/api/marks` | Faculty enters marks for assigned subjects; admins can correct records; students see their own. |
-| Results | `/api/results`, `/api/results/generate`, `/api/results/:id/publish` | Admin generates and publishes results; students see published results only. Grades use A/B/C/D/F percentage bands. |
-| Dashboard | `/api/dashboard` | Returns role-specific academic counts and summaries. |
-
-Attendance is unique per student, subject, and day. Mark entries are checked against the subject, student, and faculty assignment. Results are generated from recorded marks and remain drafts until an admin publishes them.
-
-## Frontend
-
-The responsive React app uses Tailwind CSS and React Router. It includes role-specific dashboards; admin screens for users, students, faculty, departments, courses, and subjects; faculty attendance marking and marks entry; and student attendance, marks, and published results. List screens can export CSV and PDF files.
-
-## Data models
-
-Mongoose schemas live in `server/src/models/`: `User`, `Student`, `Faculty`, `Department`, `Course`, `Subject`, `Attendance`, `Mark`, and `Result`. Unique indexes protect identifiers and duplicate records. The API prevents deletion of referenced academic records and uses deactivation for user and profile accounts.
-
-## Checks
-
-Run backend tests with `npm test` from `server/`. Run the frontend production build with `npm run build` from `client/`. `GET /api/health` reports API and MongoDB connection status.
+```text
+Full-Stack-CampusDesk-Academic-Portal/
+├── client/                 # React + Tailwind CSS Frontend
+│   ├── public/             # Static assets (JIS College campus banner, icons)
+│   └── src/                # Pages, components, context & API services
+├── server/                 # Node.js + Express Backend
+│   └── src/
+│       ├── config/         # MongoDB connection setup
+│       ├── middleware/     # JWT auth & role verification
+│       ├── models/         # Mongoose schemas (User, Student, Faculty, Course, etc.)
+│       ├── routes/         # REST API endpoints
+│       └── scripts/        # Database seed scripts (Admin setup)
+└── .gitignore              # Excludes node_modules, .env, and build artifacts
